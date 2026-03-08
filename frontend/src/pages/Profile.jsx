@@ -4,6 +4,8 @@ import API from "../services/api"
 
 function Profile() {
 
+  const [image, setImage] = useState(null)
+
   const [profile, setProfile] = useState({
     name: "",
     email: "",
@@ -63,6 +65,40 @@ function Profile() {
     }
 
   }
+
+  const uploadImage = async (e) => {
+
+  e.preventDefault()
+
+  if (!image) {
+    alert("Select an image first")
+    return
+  }
+
+  try {
+
+    const formData = new FormData()
+    formData.append("profileImage", image)
+
+    await API.put("/user/profile-image", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data"
+      }
+    })
+
+    alert("Profile image uploaded successfully")
+
+    fetchProfile()
+
+  } catch (error) {
+
+    console.error(error)
+
+    alert(error.response?.data?.message || "Upload failed")
+
+  }
+
+}
 
   const changePassword = async (e) => {
 
@@ -194,6 +230,38 @@ function Profile() {
         </form>
 
       </div>
+
+      <div className="bg-white p-6 rounded shadow mb-6">
+
+  <h2 className="text-xl font-semibold mb-4">
+    Profile Picture
+  </h2>
+
+  {profile.profileImage && (
+
+    <img
+      src={`http://localhost:5000/${profile.profileImage}`}
+      alt="profile"
+      className="w-24 h-24 rounded-full mb-4"
+    />
+
+  )}
+
+  <form onSubmit={uploadImage}>
+
+    <input
+      type="file"
+      onChange={(e) => setImage(e.target.files[0])}
+      className="mb-4"
+    />
+
+    <button className="bg-purple-500 text-white px-4 py-2 rounded">
+      Upload Image
+    </button>
+
+  </form>
+
+</div>
 
     </DashboardLayout>
 
