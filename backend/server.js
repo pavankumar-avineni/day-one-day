@@ -7,6 +7,7 @@ const connectDB = require("./config/db")
 const authRoutes = require("./routes/auth.routes")
 const userRoutes = require("./routes/user.routes")
 const workoutRoutes = require("./routes/workout.routes")
+const foodRoutes = require("./routes/food.routes")
 
 dotenv.config()
 
@@ -20,6 +21,7 @@ app.use(express.json())
 app.use("/api/auth", authRoutes)
 app.use("/api/user", userRoutes)
 app.use("/api/workouts", workoutRoutes)
+app.use("/api/food", foodRoutes)
 
 app.get("/", (req, res) => {
   res.send("DAY ONE DAY Fitness API Running")
