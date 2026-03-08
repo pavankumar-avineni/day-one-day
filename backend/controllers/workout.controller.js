@@ -5,21 +5,32 @@ const addWorkout = async (req, res) => {
 
   try {
 
+    const { workoutName, category, duration, caloriesBurned } = req.body
+
+    if (!workoutName || !duration) {
+
+      return res.status(400).json({
+        message: "Workout name and duration are required"
+      })
+
+    }
+
     const workout = await Workout.create({
-      ...req.body,
-      userId: req.user.id
+      userId: req.user.id,
+      workoutName,
+      category,
+      duration,
+      caloriesBurned
     })
 
-    res.status(201).json({
-      message: "Workout added successfully",
-      workout
-    })
+    res.status(201).json(workout)
 
   } catch (error) {
 
+    console.error(error)
+
     res.status(500).json({
-      message: "Server error",
-      error
+      message: "Server error while creating workout"
     })
 
   }
