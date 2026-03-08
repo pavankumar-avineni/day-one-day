@@ -5,6 +5,8 @@ import API from "../services/api"
 function Workouts() {
 
   const [workouts, setWorkouts] = useState([])
+  const [editingId, setEditingId] = useState(null)
+
   const [form, setForm] = useState({
     workoutName: "",
     category: "Cardio",
@@ -14,9 +16,17 @@ function Workouts() {
 
   const fetchWorkouts = async () => {
 
-    const res = await API.get("/workouts")
+    try {
 
-    setWorkouts(res.data)
+      const res = await API.get("/workouts")
+
+      setWorkouts(res.data)
+
+    } catch (error) {
+
+      console.error(error)
+
+    }
 
   }
 
@@ -35,45 +45,76 @@ function Workouts() {
 
   }
 
-const addWorkout = async (e) => {
+  const submitWorkout = async (e) => {
 
-  e.preventDefault()
+    e.preventDefault()
 
-  if (!form.workoutName || !form.duration) {
-    alert("Workout name and duration are required")
-    return
+    if (!form.workoutName || !form.duration) {
+      alert("Workout name and duration required")
+      return
+    }
+
+    try {
+
+      if (editingId) {
+
+        await API.put(`/workouts/${editingId}`, form)
+
+        setEditingId(null)
+
+      } else {
+
+        await API.post("/workouts", form)
+
+      }
+
+      setForm({
+        workoutName: "",
+        category: "Cardio",
+        duration: "",
+        caloriesBurned: ""
+      })
+
+      fetchWorkouts()
+
+    } catch (error) {
+
+      console.error(error)
+
+      alert("Failed to save workout")
+
+    }
+
   }
 
-  try {
+  const editWorkout = (workout) => {
 
-    await API.post("/workouts", form)
+    setEditingId(workout._id)
 
     setForm({
-      workoutName: "",
-      category: "Cardio",
-      duration: "",
-      caloriesBurned: ""
+      workoutName: workout.workoutName,
+      category: workout.category,
+      duration: workout.duration,
+      caloriesBurned: workout.caloriesBurned
     })
 
-    fetchWorkouts()
-
-  } catch (error) {
-
-    console.error(error)
-
-    alert(error.response?.data?.message || "Failed to add workout")
-
   }
-
-}
-
-  
 
   const deleteWorkout = async (id) => {
 
-    await API.delete(`/workouts/${id}`)
+    if (!window.confirm("Delete this workout?")) return
 
-    fetchWorkouts()
+    try {
+
+      await API.delete(`/workouts/${id}`)
+
+      fetchWorkouts()
+
+    } catch (error) {
+
+      console.error(error)
+
+    }
 
   }
 
@@ -86,7 +127,7 @@ const addWorkout = async (e) => {
       </h1>
 
       <form
-        onSubmit={addWorkout}
+        onSubmit={submitWorkout}
         className="bg-white p-6 rounded shadow mb-8"
       >
 
@@ -117,7 +158,7 @@ const addWorkout = async (e) => {
 
           <input
             name="duration"
-            placeholder="Duration"
+            placeholder="Duration (minutes)"
             value={form.duration}
             onChange={handleChange}
             className="border p-2"
@@ -125,7 +166,7 @@ const addWorkout = async (e) => {
 
           <input
             name="caloriesBurned"
-            placeholder="Calories"
+            placeholder="Calories Burned"
             value={form.caloriesBurned}
             onChange={handleChange}
             className="border p-2"
@@ -134,7 +175,9 @@ const addWorkout = async (e) => {
         </div>
 
         <button className="mt-4 bg-blue-500 text-white px-4 py-2 rounded">
-          Add Workout
+
+          {editingId ? "Update Workout" : "Add Workout"}
+
         </button>
 
       </form>
@@ -151,7 +194,7 @@ const addWorkout = async (e) => {
               <th className="p-3">Category</th>
               <th className="p-3">Duration</th>
               <th className="p-3">Calories</th>
-              <th className="p-3">Action</th>
+              <th className="p-3">Actions</th>
 
             </tr>
 
@@ -164,18 +207,22 @@ const addWorkout = async (e) => {
               <tr key={w._id} className="border-t">
 
                 <td className="p-3">{w.workoutName}</td>
-
                 <td className="p-3">{w.category}</td>
-
                 <td className="p-3">{w.duration}</td>
-
                 <td className="p-3">{w.caloriesBurned}</td>
 
-                <td className="p-3">
+                <td className="p-3 flex gap-3">
+
+                  <button
+                    onClick={() => editWorkout(w)}
+                    className="text-blue-600"
+                  >
+                    Edit
+                  </button>
 
                   <button
                     onClick={() => deleteWorkout(w._id)}
-                    className="text-red-500"
+                    className="text-red-600"
                   >
                     Delete
                   </button>
