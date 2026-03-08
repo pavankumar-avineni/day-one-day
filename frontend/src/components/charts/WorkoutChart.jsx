@@ -4,42 +4,32 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid
+  CartesianGrid,
+  ResponsiveContainer
 } from "recharts"
 
-const data = [
-  { day: "Mon", duration: 30 },
-  { day: "Tue", duration: 45 },
-  { day: "Wed", duration: 20 },
-  { day: "Thu", duration: 50 },
-  { day: "Fri", duration: 35 },
-]
-
-function WorkoutChart() {
+function WorkoutChart({ data }) {
 
   return (
 
-    <LineChart
-      width={600}
-      height={300}
-      data={data}
-    >
+    <ResponsiveContainer width="100%" height={300}>
 
-      <XAxis dataKey="day" />
+      <LineChart data={data}>
 
-      <YAxis />
+        <XAxis dataKey="day" />
+        <YAxis />
+        <Tooltip />
+        <CartesianGrid stroke="#ccc" />
 
-      <Tooltip />
+        <Line
+          type="monotone"
+          dataKey="duration"
+          stroke="#8884d8"
+        />
 
-      <CartesianGrid stroke="#ccc" />
+      </LineChart>
 
-      <Line
-        type="monotone"
-        dataKey="duration"
-        stroke="#8884d8"
-      />
-
-    </LineChart>
+    </ResponsiveContainer>
 
   )
 
