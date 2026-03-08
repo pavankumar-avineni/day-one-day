@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Build folders
+dist/
+build/
+
+# Editor settings
+.vscode/
+
+# Mac system files
+.DS_Store
